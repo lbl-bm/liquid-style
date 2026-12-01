@@ -236,7 +236,10 @@ function StreamDemo() {
     </GlassSurface>
   )
 }
-export function Specimen({ name }: { name: string }) {
+export function Specimen({
+  name,
+  surfaceGlass,
+}: { name: string; surfaceGlass: boolean }) {
   switch (name) {
     case "response-versions":
       return <VersionsDemo />
@@ -255,11 +258,18 @@ export function Specimen({ name }: { name: string }) {
       return <StreamDemo />
     default:
       return (
-        <GlassSurface refract className="p-6">
+        <GlassSurface
+          id="glass-surface-demo"
+          refract={surfaceGlass}
+          previewTransparency={surfaceGlass}
+          className="p-6"
+        >
           <Layers className="mb-6" size={26} />
           <strong>Optical surface</strong>
           <p className="mt-2 text-sm text-muted-foreground">
-            The edge bends the contour lines behind the panel.
+            {surfaceGlass
+              ? "The edge bends the contour lines behind the panel."
+              : "Edge refraction is off."}
           </p>
         </GlassSurface>
       )

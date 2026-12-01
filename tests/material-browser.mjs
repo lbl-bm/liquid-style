@@ -157,8 +157,55 @@ try {
     ],
   })
   await previewLink.waitFor({ state: "detached" })
+
+  await setPreferences("reduce", "reduce")
+  const filmCount = filmRequests.length
+  await page.goto("about:blank")
+  await page.goto(server.resolvedUrls.local[0] + "#glass-surface")
+  const toggle = page.getByRole("button", { name: "Live glass", exact: true })
+  const surface = page.locator("#glass-surface-demo")
+  const liveCanvas = surface.locator('[data-drawn="whole"] canvas')
+  await surface.locator("[data-material=frost]").waitFor()
+  assert.equal(await toggle.getAttribute("aria-pressed"), "false")
+  await toggle.press("Space")
+  await liveCanvas.waitFor({ state: "visible" })
+  assert.equal(await toggle.getAttribute("aria-pressed"), "true")
+  assert.equal(await page.locator("video, dialog").count(), 0)
+  assert.equal(await page.evaluate(() => matchMedia("(prefers-reduced-transparency: reduce)").matches), true)
+  const day = await liveCanvas.evaluate((canvas) =>
+    Array.from(canvas.getContext("2d").getImageData(20, 20, 1, 1).data),
+  )
+  assert.ok(day[3] > 0)
+  await page.getByRole("button", { name: "Light surface" }).click()
+  await page.waitForFunction((day) => {
+    const canvas = document.querySelector('#glass-surface-demo [data-drawn="whole"] canvas')
+    if (!canvas) return false
+    const night = canvas.getContext("2d").getImageData(20, 20, 1, 1).data
+    return night[3] > 0 && Math.abs(night[1] - day[1]) > 15
+  }, day)
+  await toggle.click()
+  await surface.locator("[data-material=frost]").waitFor()
+  assert.equal(await liveCanvas.count(), 0)
+  await toggle.click()
+  await liveCanvas.waitFor({ state: "visible" })
+  await cdp.send("Emulation.setEmulatedMedia", { features: [
+    { name: "prefers-reduced-transparency", value: "reduce" },
+    { name: "forced-colors", value: "active" },
+  ] })
+  await surface.locator("[data-material=frost]").waitFor()
+  assert.equal(await toggle.isDisabled(), true)
+  await setPreferences("reduce")
+  await page.getByRole("link", { name: "Response versions", exact: true }).click()
+  await page.getByRole("link", { name: "Glass surface", exact: true }).click()
+  await surface.locator("[data-material=frost]").waitFor()
+  assert.equal(await toggle.getAttribute("aria-pressed"), "false")
+  await setPreferences("no-preference")
+  await liveCanvas.waitFor({ state: "visible" })
+  assert.equal(await toggle.getAttribute("aria-pressed"), "true")
+  assert.equal(filmRequests.length, filmCount)
+  assert.deepEqual(glErrors, [])
   console.log(
-    "ViewBox-only source produces changing image pixels. Version buttons preserve native actions, press/release and reduced-motion behavior.",
+    "Verified live refraction, version navigation, reduced motion, and the page-local Glass surface toggle.",
   )
 } finally {
   await browser?.close()

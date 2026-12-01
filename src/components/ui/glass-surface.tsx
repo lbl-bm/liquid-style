@@ -5,15 +5,26 @@ import { Glass } from "glisse"
 import { cn } from "@/lib/utils"
 
 const Scene = React.createContext<"none" | "loading" | "ready">("none")
-const accessibleMedia =
-  "(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)"
+const reducedTransparency = "(prefers-reduced-transparency: reduce)"
+const highContrast = "(prefers-contrast: more), (forced-colors: active)"
 function watchPreference(update: () => void) {
-  const media = window.matchMedia(accessibleMedia)
-  media.addEventListener("change", update)
-  return () => media.removeEventListener("change", update)
+  const queries = [reducedTransparency, highContrast].map((query) =>
+    window.matchMedia(query),
+  )
+  for (const query of queries) query.addEventListener("change", update)
+  return () => {
+    for (const query of queries) query.removeEventListener("change", update)
+  }
 }
-const allowOptics = () => !window.matchMedia(accessibleMedia).matches
-const serverOptics = () => false
+function glassPreference() {
+  if (window.matchMedia(highContrast).matches) return "contrast"
+  return window.matchMedia(reducedTransparency).matches ? "reduced" : "standard"
+}
+export function useGlassPreference() {
+  return React.useSyncExternalStore(
+    watchPreference, glassPreference, () => "reduced" as const,
+  )
+}
 
 /** Put one local decorative image behind any number of refracting surfaces. */
 export function GlassScene({
@@ -123,17 +134,20 @@ const lensStyle = {
 
 export function GlassSurface({
   refract = false,
+  previewTransparency = false,
   className,
   children,
   ...props
-}: React.ComponentProps<"div"> & { refract?: boolean }) {
+}: React.ComponentProps<"div"> & {
+  refract?: boolean
+  /** Set only after the viewer explicitly enables live glass on this surface. */
+  previewTransparency?: boolean
+}) {
   const scene = React.useContext(Scene)
-  const allowed = React.useSyncExternalStore(
-    watchPreference,
-    allowOptics,
-    serverOptics,
-  )
-  const withImage = refract && allowed && scene === "ready"
+  const preference = useGlassPreference()
+  const preview = previewTransparency && preference === "reduced"
+  const withImage =
+    refract && scene === "ready" && (preference === "standard" || preview)
   return (
     <div
       data-slot="glass-surface"
@@ -149,10 +163,11 @@ export function GlassSurface({
           variant="clear"
           aria-hidden="true"
           data-material="image"
+          className={preview ? "[&>.lg-drawn]:block!" : undefined}
           style={lensStyle}
         />
       ) : (
-        <LocalBacking refract={refract && allowed && scene === "none"} />
+        <LocalBacking refract={refract && preference === "standard" && scene === "none"} />
       )}
       {children}
     </div>

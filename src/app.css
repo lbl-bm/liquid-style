@@ -208,6 +208,38 @@ pre:focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.live-glass-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  color: var(--foreground);
+  font-weight: 550;
+}
+.glass-track {
+  display: inline-flex;
+  align-items: center;
+  width: 32px;
+  height: 20px;
+  padding: 2px;
+  border: 1px solid var(--muted-foreground);
+  border-radius: 12px;
+}
+.glass-track::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+}
+.live-glass-toggle[aria-pressed="true"] .glass-track {
+  justify-content: flex-end;
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.live-glass-toggle[aria-pressed="true"] .glass-track::after {
+  background: var(--primary-foreground);
+}
 .playback-dialog {
   margin: auto;
   padding: 0;

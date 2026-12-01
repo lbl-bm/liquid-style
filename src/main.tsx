@@ -4,7 +4,7 @@ import { ArrowUpRight, BookOpenText, Check, Copy, Layers2 } from "lucide-react"
 import catalog from "../registry.json"
 import { Specimen } from "./Specimens"
 import { MaterialPlayback } from "./MaterialPlayback"
-import { GlassScene } from "@/components/ui/glass-surface"
+import { GlassScene, useGlassPreference } from "@/components/ui/glass-surface"
 import "@fontsource-variable/geist/wght.css"
 import "./app.css"
 
@@ -20,10 +20,15 @@ function App() {
   const [item, setItem] = useState(selected)
   const [copied, setCopied] = useState("")
   const [dark, setDark] = useState(false)
+  const [glassOverride, setGlassOverride] = useState<boolean | null>(null)
+  const preference = useGlassPreference()
+  const liveGlass =
+    preference !== "contrast" && (glassOverride ?? preference === "standard")
   useEffect(() => {
     const sync = () => {
       setItem(selected())
       setCopied("")
+      setGlassOverride(null)
     }
     window.addEventListener("hashchange", sync)
     return () => window.removeEventListener("hashchange", sync)
@@ -118,9 +123,24 @@ function App() {
                 </select>
               </label>
             </div>
-            {(item.name === "response-versions" ||
-              item.name === "glass-surface") && (
+            {item.name === "response-versions" && (
               <MaterialPlayback key={item.name} />
+            )}
+            {item.name === "glass-surface" && (
+              <div className="playback-notice">
+                <button
+                  className="live-glass-toggle"
+                  type="button"
+                  aria-pressed={liveGlass}
+                  aria-controls="glass-surface-demo"
+                  disabled={preference === "contrast"}
+                  onClick={() => setGlassOverride(!liveGlass)}
+                >
+                  <span className="glass-track" aria-hidden="true" />
+                  Live glass
+                </button>
+                {preference === "contrast" && <span>High contrast is on.</span>}
+              </div>
             )}
             <GlassScene
               className={"specimen-field " + (dark ? "dark" : "")}
@@ -131,7 +151,7 @@ function App() {
               data-theme={dark ? "dark" : "light"}
             >
               <div className="preview-inner">
-                <Specimen key={item.name} name={item.name} />
+                <Specimen key={item.name} name={item.name} surfaceGlass={liveGlass} />
               </div>
               <button
                 className="light-switch"
