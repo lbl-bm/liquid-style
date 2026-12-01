@@ -2,8 +2,11 @@
 
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "glisse"
 import { GlassSurface } from "@/components/ui/glass-surface"
+
+const versionControl =
+  "motion-reduce:scale-none! motion-reduce:translate-none! motion-reduce:transition-none! focus-visible:outline-2 focus-visible:outline-offset-2"
 
 export type ResponseDraft = { id: string; content: React.ReactNode }
 type Props = {
@@ -37,14 +40,14 @@ export function ResponseVersions({
           <div className="flex items-center gap-1">
             <Button
               type="button"
-              variant="ghost"
-              size="icon"
+              variant="glass"
+              size="md"
+              className={versionControl}
+              icon={<ChevronLeft aria-hidden="true" />}
               aria-label="Previous version"
               disabled={index === 0}
               onClick={() => onValueChange(drafts[index - 1].id)}
-            >
-              <ChevronLeft />
-            </Button>
+            />
             <span
               className="min-w-10 text-center text-xs tabular-nums"
               aria-live="polite"
@@ -54,14 +57,14 @@ export function ResponseVersions({
             </span>
             <Button
               type="button"
-              variant="ghost"
-              size="icon"
+              variant="glass"
+              size="md"
+              className={versionControl}
+              icon={<ChevronRight aria-hidden="true" />}
               aria-label="Next version"
               disabled={index === drafts.length - 1}
               onClick={() => onValueChange(drafts[index + 1].id)}
-            >
-              <ChevronRight />
-            </Button>
+            />
           </div>
         )}
       </div>

@@ -10,11 +10,10 @@
       "description": "Keep alternate drafts in one response.",
       "dependencies": [
         "lucide-react",
-        "class-variance-authority"
+        "glisse@1.0.1"
       ],
       "registryDependencies": [
-        "https://lbl-bm.github.io/liquid-style/r/glass-surface.json",
-        "button"
+        "https://lbl-bm.github.io/liquid-style/r/glass-surface.json"
       ],
       "files": [
         {
@@ -221,8 +220,10 @@
       "name": "glass-surface",
       "type": "registry:ui",
       "title": "Glass surface",
-      "description": "Add a translucent material and an optional optical rim.",
-      "dependencies": [],
+      "description": "A refracting lens for an image-backed scene.",
+      "dependencies": [
+        "glisse@1.0.1"
+      ],
       "registryDependencies": [],
       "files": [
         {
@@ -232,8 +233,8 @@
       ],
       "meta": {
         "group": "Material",
-        "guidance": "Set refract on a small number of surfaces over patterned content. Opaque presentation follows transparency and contrast preferences.",
-        "example": "<GlassSurface refract className=\"p-5\">{children}</GlassSurface>"
+        "guidance": "Wrap refracting surfaces in GlassScene with a same-origin image. Outside a scene the surface uses its local material.",
+        "example": "<GlassScene src={mapUrl} className={sceneClass}><GlassSurface refract className={panelClass}>{children}</GlassSurface></GlassScene>"
       }
     }
   ]

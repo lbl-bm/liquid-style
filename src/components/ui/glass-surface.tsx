@@ -1,7 +1,78 @@
 "use client"
 
 import * as React from "react"
+import { Glass } from "glisse"
 import { cn } from "@/lib/utils"
+
+const Scene = React.createContext<"none" | "loading" | "ready">("none")
+const accessibleMedia =
+  "(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)"
+function watchPreference(update: () => void) {
+  const media = window.matchMedia(accessibleMedia)
+  media.addEventListener("change", update)
+  return () => media.removeEventListener("change", update)
+}
+const allowOptics = () => !window.matchMedia(accessibleMedia).matches
+const serverOptics = () => false
+
+/** Put one local decorative image behind any number of refracting surfaces. */
+export function GlassScene({
+  src,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & { src: string }) {
+  const imageRef = React.useRef<HTMLImageElement>(null)
+  const [readySrc, setReadySrc] = React.useState("")
+  const check = React.useCallback(() => {
+    const image = imageRef.current
+    const url = image?.currentSrc
+    const ready =
+      image?.complete &&
+      image.naturalWidth > 0 &&
+      url &&
+      new URL(url).origin === location.origin
+    // SVGs with only a viewBox need explicit image dimensions before WebGL can upload them.
+    if (ready && image.naturalHeight > 0) {
+      const box = image.getBoundingClientRect()
+      const scale = Math.max(
+        1,
+        box.width / image.naturalWidth,
+        box.height / image.naturalHeight,
+      )
+      image.width = Math.round(image.naturalWidth * scale)
+      image.height = Math.round(image.naturalHeight * scale)
+    }
+    setReadySrc(ready ? src : "")
+  }, [src])
+  React.useEffect(check, [check])
+  const ready = Boolean(src) && src === readySrc
+  return (
+    <Scene.Provider value={ready ? "ready" : "loading"}>
+      <div
+        data-slot="glass-scene"
+        className={cn("relative isolate", className)}
+        {...props}
+      >
+        {src && (
+          <img
+            key={src}
+            ref={imageRef}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            src={src}
+            onLoad={check}
+            onError={() => setReadySrc("")}
+            data-glisse-backdrop={ready ? "" : undefined}
+            className="pointer-events-none absolute inset-0 -z-10 size-full select-none object-cover forced-colors:hidden"
+          />
+        )}
+        {children}
+      </div>
+    </Scene.Provider>
+  )
+}
 
 // The red and green channels encode a two-dimensional offset along the rim normal.
 function edgeMap(width: number, height: number, radius: number) {
@@ -39,12 +110,56 @@ function edgeMap(width: number, height: number, radius: number) {
   return canvas.toDataURL()
 }
 
+const lensStyle = {
+  position: "absolute",
+  inset: 0,
+  zIndex: -1,
+  pointerEvents: "none",
+  borderRadius: "inherit",
+  "--lg-glass-clear":
+    "color-mix(in srgb, var(--background, #fafbf7) 46%, transparent)",
+  "--lg-glass-dispersion": ".85",
+} as React.CSSProperties
+
 export function GlassSurface({
   refract = false,
   className,
   children,
   ...props
 }: React.ComponentProps<"div"> & { refract?: boolean }) {
+  const scene = React.useContext(Scene)
+  const allowed = React.useSyncExternalStore(
+    watchPreference,
+    allowOptics,
+    serverOptics,
+  )
+  const withImage = refract && allowed && scene === "ready"
+  return (
+    <div
+      data-slot="glass-surface"
+      className={cn(
+        "relative isolate border border-border text-foreground",
+        withImage ? "rounded-3xl" : "rounded-2xl",
+        className,
+      )}
+      {...props}
+    >
+      {withImage ? (
+        <Glass
+          variant="clear"
+          aria-hidden="true"
+          data-material="image"
+          style={lensStyle}
+        />
+      ) : (
+        <LocalBacking refract={refract && allowed && scene === "none"} />
+      )}
+      {children}
+    </div>
+  )
+}
+
+function LocalBacking({ refract }: { refract: boolean }) {
   const ref = React.useRef<HTMLDivElement>(null)
   const id = "liquid-" + React.useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const [map, setMap] = React.useState("")
@@ -52,55 +167,45 @@ export function GlassSurface({
     const el = ref.current
     if (!refract || !el || !CSS.supports("backdrop-filter", 'url("#lens")'))
       return
-    const pref = matchMedia(
-      "(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)",
-    )
     let frame = 0
     const sync = () => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         const { width, height } = el.getBoundingClientRect()
         setMap(
-          pref.matches || !width || !height
-            ? ""
-            : edgeMap(
+          width && height
+            ? edgeMap(
                 width,
                 height,
                 parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0,
-              ),
+              )
+            : "",
         )
       })
     }
     const observer = new ResizeObserver(sync)
     observer.observe(el)
-    pref.addEventListener("change", sync)
     sync()
     return () => {
       observer.disconnect()
       cancelAnimationFrame(frame)
-      pref.removeEventListener("change", sync)
     }
   }, [refract])
+  const mapped = refract && Boolean(map)
   return (
-    <div
-      ref={ref}
-      data-slot="glass-surface"
-      className={cn(
-        "relative isolate rounded-2xl border border-border text-foreground",
-        className,
-      )}
-      {...props}
-    >
+    <>
       <div
+        ref={ref}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-background shadow-[inset_0_1px_1px_#ffffffa8] supports-[backdrop-filter]:bg-background/75 supports-[backdrop-filter]:backdrop-blur-lg contrast-more:bg-background motion-reduce:transition-none [@media(prefers-reduced-transparency:reduce)]:bg-background"
+        data-material={mapped ? "local" : "frost"}
+        className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-background shadow-[inset_0_1px_1px_#ffffffa8] supports-[backdrop-filter]:bg-background/75 supports-[backdrop-filter]:backdrop-blur-lg contrast-more:bg-background forced-colors:bg-[Canvas] [@media(prefers-reduced-transparency:reduce)]:bg-background"
         style={
-          map && refract
+          mapped
             ? { backdropFilter: `url(#${id}) blur(1px) saturate(1.2)` }
             : undefined
         }
       />
-      {map && refract && (
+      {mapped && (
         <svg
           aria-hidden="true"
           width="0"
@@ -132,7 +237,6 @@ export function GlassSurface({
           </filter>
         </svg>
       )}
-      {children}
-    </div>
+    </>
   )
 }

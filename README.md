@@ -45,6 +45,20 @@ Select any specimen for its source URL, install command and usage example. The c
 
 Pattern terminology links to its corresponding [TopInspo Design Vocabulary](https://www.topinspo.design/vocabulary?term=response-versions) entry on each specimen. Liquid Glass implements its own React components and sample interactions.
 
+## Use an image-backed glass scene
+
+Wrap a panel in the exported `GlassScene` and supply a same-origin background image. The published Response Versions example uses this path. The `Glass` surface and the version arrows' `Button` come from Kelvin Zhang's MIT-licensed [Glisse 1.0.1](https://github.com/0kzh/glisse/tree/c559d0960810486c8e5badc90014807658fd7aa4). The arrows use its native button, pointer/keyboard press physics and release spring. The response text stays still.
+
+```tsx
+import { GlassScene, GlassSurface } from "@/components/ui/glass-surface"
+
+<GlassScene src="/assets/estuary.svg" className="grid min-h-72 place-items-center overflow-hidden rounded-3xl p-6">
+  <GlassSurface refract className="p-6">Morning field report</GlassSurface>
+</GlassScene>
+```
+
+Use a PNG, WebP, JPEG or self-contained SVG served by your own origin. Explicit width/height and a viewBox are recommended in SVG artwork. The scene also writes measured HTML image dimensions before exposing a viewBox-only SVG to WebGL. If the image fails, is cross-origin, or transparency preferences request a solid surface, the foreground stays readable. An application can omit the scene to keep the standalone material. On reduced motion, the version controls keep their keyboard and pointer actions and suppress the visual stretch.
+
 ## Review and repair an existing UI
 
 Copy the full [ai-ui-review directory](skills/ai-ui-review) to `.agents/skills/ai-ui-review` in the target project. Ask the coding agent to use the skill on a specific flow, for example: “Use ai-ui-review to check the response selector in /chat. Fix boundary and keyboard issues and rerun the same flow.”
@@ -59,6 +73,6 @@ node .agents/skills/ai-ui-review/scripts/review.mjs http://localhost:5173/chat
 
 Use Node 24. Run `npm ci`, `npm test`, then `npm run build`. Start `npm run preview` and open `/liquid-style/` on the printed local origin. The build embeds component files in `dist/r/*.json`; GitHub Actions publishes `dist` to Pages.
 
-The original standalone optical simulator and guide live in [public/lab](public/lab). The simulator remains available independently of the React components. Glass Surface progressively enhances a translucent CSS backing with a resize-aware SVG displacement map where backdrop filtering is supported. Contrast and transparency preferences can select an opaque surface.
+The original standalone optical simulator and guide live in [public/lab](public/lab). The simulator remains available independently of the React components. Glass Surface keeps a lightweight SVG rim for standalone refracting panels and uses Glisse for image-backed scenes. Contrast and transparency preferences select an opaque surface.
 
-The new registry source, examples and review skill are provided under the [MIT license](LICENSE). The shadcn Button retains its [original license](public/notices/shadcn.txt). Third-party packages retain their upstream licenses.
+The new registry source, examples and review skill are provided under the [MIT license](LICENSE). The shadcn Button retains its [original license](public/notices/shadcn.txt). Glisse retains its [MIT license](public/notices/glisse.txt). Third-party packages retain their upstream licenses.

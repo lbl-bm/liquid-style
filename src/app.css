@@ -203,17 +203,6 @@ pre:focus-visible {
 .specimen-field.dark {
   background: #355b4d;
 }
-.contours {
-  color: #537e65;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-}
-.dark .contours {
-  color: #91b09b;
-}
 .preview-inner {
   width: min(100%, 525px);
 }
@@ -348,9 +337,6 @@ pre:focus-visible {
 @media (forced-colors: active) {
   .side a[aria-current] {
     outline: 1px solid CanvasText;
-  }
-  .contours {
-    display: none;
   }
   .specimen-field {
     border: 1px solid CanvasText;

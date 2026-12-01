@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client"
 import { ArrowUpRight, BookOpenText, Check, Copy, Layers2 } from "lucide-react"
 import catalog from "../registry.json"
 import { Specimen } from "./Specimens"
+import { GlassScene } from "@/components/ui/glass-surface"
 import "@fontsource-variable/geist/wght.css"
 import "./app.css"
 
@@ -12,30 +13,6 @@ function selected() {
   return (
     catalog.items.find((item) => item.name === location.hash.slice(1)) ||
     catalog.items[0]
-  )
-}
-function Contours() {
-  return (
-    <svg
-      className="contours"
-      aria-hidden="true"
-      viewBox="0 0 920 420"
-      preserveAspectRatio="xMidYMid slice"
-    >
-      {Array.from({ length: 49 }, (_, i) => {
-        const t = i / 48
-        const d = `M -90 ${20 + i * 10} C ${96 + i * 1.6} ${-104 + i * 11}, ${202 + t * 38} ${545 - i * 4}, ${405 + i * 1.8} ${344 - i * 4} S ${570 + i * 2} ${-65 + i * 7}, 990 ${-20 + i * 10}`
-        return (
-          <path
-            key={i}
-            d={d}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={i % 6 === 0 ? 1.6 : 0.75}
-          />
-        )
-      })}
-    </svg>
   )
 }
 function App() {
@@ -140,8 +117,14 @@ function App() {
                 </select>
               </label>
             </div>
-            <div className={"specimen-field " + (dark ? "dark" : "")}>
-              <Contours />
+            <GlassScene
+              className={"specimen-field " + (dark ? "dark" : "")}
+              src={
+                import.meta.env.BASE_URL +
+                (dark ? "estuary-night.svg" : "estuary-day.svg")
+              }
+              data-theme={dark ? "dark" : "light"}
+            >
               <div className="preview-inner">
                 <Specimen key={item.name} name={item.name} />
               </div>
@@ -153,7 +136,7 @@ function App() {
               >
                 {dark ? "Dark surface" : "Light surface"}
               </button>
-            </div>
+            </GlassScene>
             <div className="installation">
               <div className="line-title">
                 <h3>Install</h3>

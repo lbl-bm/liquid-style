@@ -23,6 +23,9 @@ jobs:
       - run: node tests/composer-browser.mjs
         env:
           CHROME_PATH: /usr/bin/google-chrome
+      - run: node tests/material-browser.mjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
