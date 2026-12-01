@@ -144,11 +144,11 @@ try {
   })
   await page.keyboard.press("Escape")
   await dialog.waitFor({ state: "hidden" })
-  assert.ok(
-    await page
-      .locator("dialog video")
-      .evaluate((video) => video.paused && !video.hasAttribute("src")),
-  )
+  // The native close event runs after the dialog has already left the top layer.
+  await page.waitForFunction(() => {
+    const video = document.querySelector("dialog video")
+    return video?.paused && !video.hasAttribute("src")
+  })
   assert.ok(await previewLink.evaluate((el) => el === document.activeElement))
   await cdp.send("Emulation.setEmulatedMedia", {
     features: [
