@@ -1,0 +1,7 @@
+Field note 07 · Observatory demo dataset
+
+07:10  Light fog along the eastern bank.
+07:35  Visibility improves; surface wind remains light.
+08:00  Water level holds at the previous reading.
+
+This small fictional record drives the local UI specimens.

@@ -1,0 +1,235 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "liquid-glass",
+  "homepage": "https://lbl-bm.github.io/liquid-style",
+  "items": [
+    {
+      "name": "response-versions",
+      "type": "registry:ui",
+      "title": "Response versions",
+      "description": "Keep alternate drafts in one response.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://lbl-bm.github.io/liquid-style/r/glass-surface.json",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/response-versions.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "group": "Conversation",
+        "guidance": "Use a stable draft ID and keep the selected ID in application state.",
+        "example": "<ResponseVersions drafts={drafts} value={selectedId} onValueChange={setSelectedId} />",
+        "vocabulary": "https://www.topinspo.design/vocabulary?term=response-versions"
+      }
+    },
+    {
+      "name": "prompt-composer",
+      "type": "registry:ui",
+      "title": "Prompt composer",
+      "description": "Write, attach context, send and stop.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://lbl-bm.github.io/liquid-style/r/glass-surface.json",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/prompt-composer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "group": "Conversation",
+        "guidance": "Pass model and attachment controls through tools. The host handles submission, streaming and cancellation.",
+        "example": "<PromptComposer value={prompt} onValueChange={setPrompt} onSend={sendMessage} busy={streaming} onStop={cancel} />",
+        "vocabulary": "https://www.topinspo.design/vocabulary?term=prompt-composer"
+      }
+    },
+    {
+      "name": "context-chips",
+      "type": "registry:ui",
+      "title": "Context chips",
+      "description": "Review the files attached to a prompt.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/context-chips.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "group": "Conversation",
+        "guidance": "Store the selected files in the host. Removing a chip changes the next request’s context.",
+        "example": "<ContextChips items={files} onRemove={id => setFiles(items => items.filter(file => file.id !== id))} />",
+        "vocabulary": "https://www.topinspo.design/vocabulary?term=context-chips"
+      }
+    },
+    {
+      "name": "suggested-prompts",
+      "type": "registry:ui",
+      "title": "Suggested prompts",
+      "description": "Give an empty conversation a starting point.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/suggested-prompts.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "group": "Conversation",
+        "guidance": "Populate the composer with the chosen starter and let the reader edit it before sending.",
+        "example": "<SuggestedPrompts prompts={starters} onSelect={setPrompt} />",
+        "vocabulary": "https://www.topinspo.design/vocabulary?term=suggested-prompts"
+      }
+    },
+    {
+      "name": "streaming-text",
+      "type": "registry:ui",
+      "title": "Streaming text",
+      "description": "Display incoming text without moving focus.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/streaming-text.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "group": "Conversation",
+        "guidance": "Supply the accumulated text from your stream and clear streaming when it ends.",
+        "example": "<StreamingText text={message.text} streaming={message.status === \"streaming\"} />",
+        "vocabulary": "https://www.topinspo.design/vocabulary?term=streaming-text"
+      }
+    },
+    {
+      "name": "citation-pill",
+      "type": "registry:ui",
+      "title": "Citation pill",
+      "description": "Connect a claim to the passage behind it.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/citation-pill.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "group": "Evidence",
+        "guidance": "Use a trusted source URL and a short excerpt that supports the adjacent claim.",
+        "example": "<CitationPill number={1} title={source.title} excerpt={source.excerpt} href={source.url} />",
+        "vocabulary": "https://www.topinspo.design/vocabulary?term=citation-pill"
+      }
+    },
+    {
+      "name": "thinking-disclosure",
+      "type": "registry:ui",
+      "title": "Thinking disclosure",
+      "description": "Expose an optional, user-facing activity summary.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/thinking-disclosure.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "group": "Evidence",
+        "guidance": "Pass a public progress summary, milestones or timing supplied by your application.",
+        "example": "<ThinkingDisclosure title=\"Research activity\">{publicSummary}</ThinkingDisclosure>",
+        "vocabulary": "https://www.topinspo.design/vocabulary?term=thinking-disclosure"
+      }
+    },
+    {
+      "name": "tool-call-steps",
+      "type": "registry:ui",
+      "title": "Tool call steps",
+      "description": "Follow each tool through its lifecycle.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/tool-call-steps.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "group": "Agent actions",
+        "guidance": "Map real tool events to queued, running, done or error. Details are optional.",
+        "example": "<ToolCallSteps steps={toolEvents} />",
+        "vocabulary": "https://www.topinspo.design/vocabulary?term=tool-call-steps"
+      }
+    },
+    {
+      "name": "approval-gate",
+      "type": "registry:ui",
+      "title": "Approval gate",
+      "description": "Review an action and choose whether it runs.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://lbl-bm.github.io/liquid-style/r/glass-surface.json",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/approval-gate.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "group": "Agent actions",
+        "guidance": "Persist the decision in the host, show submitting while it saves, and gate the real action on server authorization.",
+        "example": "<ApprovalGate title=\"Export this note?\" description={scope} status={status} onDecision={submitDecision} />",
+        "vocabulary": "https://www.topinspo.design/vocabulary?term=approval-gate"
+      }
+    },
+    {
+      "name": "glass-surface",
+      "type": "registry:ui",
+      "title": "Glass surface",
+      "description": "Add a translucent material and an optional optical rim.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/glass-surface.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "group": "Material",
+        "guidance": "Set refract on a small number of surfaces over patterned content. Opaque presentation follows transparency and contrast preferences.",
+        "example": "<GlassSurface refract className=\"p-5\">{children}</GlassSurface>"
+      }
+    }
+  ]
+}
