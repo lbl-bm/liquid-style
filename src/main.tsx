@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client"
 import { ArrowUpRight, BookOpenText, Check, Copy, Layers2 } from "lucide-react"
 import catalog from "../registry.json"
 import { Specimen } from "./Specimens"
+import { MaterialPlayback } from "./MaterialPlayback"
 import { GlassScene } from "@/components/ui/glass-surface"
 import "@fontsource-variable/geist/wght.css"
 import "./app.css"
@@ -117,6 +118,10 @@ function App() {
                 </select>
               </label>
             </div>
+            {(item.name === "response-versions" ||
+              item.name === "glass-surface") && (
+              <MaterialPlayback key={item.name} />
+            )}
             <GlassScene
               className={"specimen-field " + (dark ? "dark" : "")}
               src={

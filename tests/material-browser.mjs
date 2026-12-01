@@ -26,6 +26,11 @@ try {
       ],
     })
   await setPreferences("no-preference")
+  const filmRequests = []
+  page.on("request", (request) => {
+    if (request.url().endsWith("/response-versions-demo.mp4"))
+      filmRequests.push(request.url())
+  })
   const glErrors = []
   page.on("console", (message) => {
     if (/INVALID_VALUE|bad image data/i.test(message.text()))
@@ -37,6 +42,8 @@ try {
     route.fulfill({ contentType: "image/svg+xml", body: stripes }),
   )
   await page.goto(server.resolvedUrls.local[0] + "#response-versions")
+  const previewLink = page.getByRole("link", { name: "Preview glass effect" })
+  assert.equal(await previewLink.count(), 0)
   const panel = page.locator('[data-pattern="response-versions"]')
   const lens = panel
     .locator("[data-material=image][data-drawn=whole] canvas")
@@ -124,6 +131,32 @@ try {
   await page.waitForTimeout(160)
   assert.ok(Math.abs((await next.boundingBox()).width - settled.width) < 0.25)
   await page.mouse.up()
+  await previewLink.waitFor()
+  assert.equal(filmRequests.length, 0)
+  await previewLink.press("Enter")
+  const dialog = page.getByRole("dialog", {
+    name: "Response versions · recorded demo",
+  })
+  await dialog.waitFor()
+  await page.waitForFunction(() => {
+    const video = document.querySelector("dialog video")
+    return video && video.currentTime > 0.2 && video.videoWidth > 0
+  })
+  await page.keyboard.press("Escape")
+  await dialog.waitFor({ state: "hidden" })
+  assert.ok(
+    await page
+      .locator("dialog video")
+      .evaluate((video) => video.paused && !video.hasAttribute("src")),
+  )
+  assert.ok(await previewLink.evaluate((el) => el === document.activeElement))
+  await cdp.send("Emulation.setEmulatedMedia", {
+    features: [
+      { name: "prefers-reduced-transparency", value: "reduce" },
+      { name: "prefers-contrast", value: "more" },
+    ],
+  })
+  await previewLink.waitFor({ state: "detached" })
   console.log(
     "ViewBox-only source produces changing image pixels. Version buttons preserve native actions, press/release and reduced-motion behavior.",
   )

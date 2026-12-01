@@ -57,7 +57,7 @@ import { GlassScene, GlassSurface } from "@/components/ui/glass-surface"
 </GlassScene>
 ```
 
-Use a PNG, WebP, JPEG or self-contained SVG served by your own origin. Explicit width/height and a viewBox are recommended in SVG artwork. The scene also writes measured HTML image dimensions before exposing a viewBox-only SVG to WebGL. If the image fails, is cross-origin, or transparency preferences request a solid surface, the foreground stays readable. An application can omit the scene to keep the standalone material. On reduced motion, the version controls keep their keyboard and pointer actions and suppress the visual stretch.
+Use a PNG, WebP, JPEG or self-contained SVG served by your own origin. Explicit width/height and a viewBox are recommended in SVG artwork. The scene also writes measured HTML image dimensions before exposing a viewBox-only SVG to WebGL. If the image fails, is cross-origin, or transparency preferences request a solid surface, the foreground stays readable. An application can omit the scene to keep the standalone material. On reduced motion, the version controls keep their keyboard and pointer actions and suppress the visual stretch. The two optical specimens offer a recording when reduced transparency is on and neither higher contrast nor forced colors is active. [Play the recorded demo](https://lbl-bm.github.io/liquid-style/response-versions-demo.mp4).
 
 ## Review and repair an existing UI
 
