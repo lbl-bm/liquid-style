@@ -9,7 +9,8 @@
       "title": "Response versions",
       "description": "Keep alternate drafts in one response.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "class-variance-authority"
       ],
       "registryDependencies": [
         "https://lbl-bm.github.io/liquid-style/r/glass-surface.json",
@@ -34,7 +35,8 @@
       "title": "Prompt composer",
       "description": "Write, attach context, send and stop.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "class-variance-authority"
       ],
       "registryDependencies": [
         "https://lbl-bm.github.io/liquid-style/r/glass-surface.json",
@@ -59,7 +61,8 @@
       "title": "Context chips",
       "description": "Review the files attached to a prompt.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "class-variance-authority"
       ],
       "registryDependencies": [
         "button"
@@ -83,7 +86,8 @@
       "title": "Suggested prompts",
       "description": "Give an empty conversation a starting point.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "class-variance-authority"
       ],
       "registryDependencies": [
         "button"
@@ -193,7 +197,8 @@
       "title": "Approval gate",
       "description": "Review an action and choose whether it runs.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "class-variance-authority"
       ],
       "registryDependencies": [
         "https://lbl-bm.github.io/liquid-style/r/glass-surface.json",

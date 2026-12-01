@@ -69,7 +69,7 @@ export function PromptComposer({
               key="stop"
               type="button"
               size="sm"
-              onClick={(event) => {
+              onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
                 event.preventDefault()
                 onStop()
               }}

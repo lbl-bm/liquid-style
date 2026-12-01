@@ -24,6 +24,8 @@ test("each item has installable component source and the dependencies its import
       )
       assert.ok(name === "button" || items.has(name))
     }
+    if (item.registryDependencies?.includes("button"))
+      assert.ok(item.dependencies.includes("class-variance-authority"))
     if (source.includes('"lucide-react"'))
       assert.ok(item.dependencies?.includes("lucide-react"))
   }
